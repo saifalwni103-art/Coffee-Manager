@@ -1,0 +1,61 @@
+:root{
+  --cs-accent: var(--accent);
+  --cs-panel: var(--panel);
+}
+
+.cs-wrapper{position:relative;display:block;min-width:0}
+.cs-label{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:14px 16px;
+  border-radius:8px;
+  background:var(--input-bg);
+  border:1px solid var(--input-border);
+  color:var(--input-text);
+  cursor:pointer;
+  user-select:none;
+}
+.cs-label:focus{outline:none}
+.cs-value{font-weight:600;color:var(--text)}
+.cs-chevron{color:var(--muted)}
+
+.cs-wrapper.open .cs-label{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(246,166,35,0.12);
+}
+
+.cs-list{
+  position:absolute;
+  left:0;
+  right:0;
+  top:calc(100% + 8px);
+  background:var(--cs-panel);
+  border:1px solid var(--border-soft);
+  border-radius:12px;
+  padding:6px;
+  z-index:99999;
+  display:none;
+  max-height:320px;
+  overflow:auto;
+}
+.cs-list.open{display:block}
+
+.cs-wrapper.open .cs-list{display:block}
+
+.cs-item{
+  padding:10px 12px;
+  border-radius:10px;
+  color:var(--text);
+  cursor:pointer;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.cs-item:hover{background:var(--accent-soft)}
+.cs-item.active{background:rgba(246,166,35,0.28); color:var(--text)}
+
+

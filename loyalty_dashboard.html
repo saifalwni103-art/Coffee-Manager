@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Loyalty — Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="loyalty/loyalty.css">
+</head>
+<body>
+  <div class="loyalty-shell">
+    <header class="loyalty-header">
+      <div class="loyalty-brand">
+        <div class="logo-ico">☕</div>
+        <div>
+          <div class="loyalty-title">Coffee Manager</div>
+          <div class="loyalty-sub">Loyalty Program</div>
+        </div>
+      </div>
+      <div class="loyalty-header-actions">
+        <button id="logout-btn" class="btn del" type="button">Logout</button>
+      </div>
+    </header>
+
+    <main class="loyalty-main">
+      <section class="loyalty-card" aria-labelledby="dash-title">
+        <h2 id="dash-title">Loyalty Dashboard</h2>
+        <div id="dash-message" class="form-message" role="status" aria-live="polite"></div>
+
+        <div class="dash-grid">
+          <div class="dash-stat">
+            <div class="dash-label">Welcome</div>
+            <div class="dash-value" id="welcome-name">—</div>
+          </div>
+
+          <div class="dash-stat">
+            <div class="dash-label">Customer ID</div>
+            <div class="dash-value" id="customer-id">—</div>
+          </div>
+
+          <div class="dash-stat wide">
+            <div class="dash-label">Coffee Progress</div>
+            <div class="dash-value" id="coffee-progress">0 / 6</div>
+            <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0">
+              <div class="progress-fill" id="coffee-progress-fill"></div>
+            </div>
+            <div class="dash-subvalue">Remaining coffees: <strong id="coffee-remaining">6</strong></div>
+          </div>
+
+          <div class="dash-stat">
+            <div class="dash-label">Account Status</div>
+            <div class="dash-value" id="account-status">—</div>
+          </div>
+        </div>
+
+        <div class="qr-section" style="margin-top:18px">
+          <div class="qr-head">
+            <div class="dash-label">Personal QR Code</div>
+            <div class="qr-sub muted">Tap to enlarge • Download as PNG</div>
+          </div>
+          <div id="personal-qr-container" class="qr-container" role="group" aria-label="Personal QR code">
+            <div class="qr-fallback" style="padding:18px 12px">Loading QR…</div>
+          </div>
+          <div id="personal-qr-value" class="sr-only"></div>
+          <div style="margin-top:10px">
+            <button id="personal-qr-download" class="btn" type="button" style="width:100%">Download QR PNG</button>
+          </div>
+        </div>
+
+        <div class="loyalty-note" style="margin-top:14px">
+          QR scanning and rewards redemption are not implemented yet.
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="loyalty/loyalty.js"></script>
+  <script>
+    window.__LOYALTY_PAGE__ = 'dashboard';
+  </script>
+</body>
+</html>
+

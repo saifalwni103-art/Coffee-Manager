@@ -1,0 +1,8 @@
+Replace Inventory table "Edit" prompt with a themed modal using:
+- <div id="edit-inventory-modal" class="modal-overlay" aria-hidden="true">
+- inside: <div class="modal" role="dialog" aria-modal="true" ...>
+- header: modal-head with modal-title + close button
+- body: form with fields for product name/type/unit/qty/minStock/price
+- footer: Save (submit) + Cancel (button)
+- wire up JS in app.js: openEditInventoryModal(itemId), closeEditInventoryModal(), save handler.
+

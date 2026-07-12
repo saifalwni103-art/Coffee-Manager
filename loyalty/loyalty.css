@@ -1,0 +1,106 @@
+/* Loyalty customer-facing UI styling.
+   Reuses design tokens from styles.css (cards/buttons/tables/modals) where possible.
+*/
+
+:root{
+  --loyalty-accent: var(--accent);
+}
+
+.loyalty-shell{min-height:100vh; display:flex; flex-direction:column; background:var(--body-bg)}
+.loyalty-header{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:22px 28px 10px;
+}
+.loyalty-brand{display:flex; align-items:center; gap:12px}
+.loyalty-title{font-weight:950; color:var(--text-strong); letter-spacing:0.2px; font-size:16px; line-height:1.2}
+.loyalty-sub{color:var(--muted); font-size:13px; margin-top:3px}
+
+.loyalty-header-actions{display:flex; gap:10px; align-items:center}
+.loyalty-link{color:var(--accent); text-decoration:none; font-weight:900}
+.loyalty-link:hover{text-decoration:underline}
+
+.loyalty-main{flex:1; display:flex; align-items:flex-start; justify-content:center; padding:8px 18px 34px}
+.loyalty-card{width:100%; max-width:760px; background:var(--panel); border:1px solid var(--border-soft); border-radius:16px; box-shadow:var(--shadow-soft); padding:22px 20px}
+
+.loyalty-card h2{margin:0 0 6px; color:var(--text-strong)}
+.loyalty-muted{margin:0 0 14px; color:var(--muted)}
+
+.form-group{display:flex; flex-direction:column; gap:8px; margin-bottom:14px}
+.form-group label{color:var(--text); font-weight:700; font-size:13px}
+
+.field-error{min-height:18px; color:var(--danger-text); font-weight:800; font-size:12.5px}
+
+.grid-2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+
+.form-actions{display:flex; justify-content:flex-end; margin-top:10px}
+
+.form-message{margin-top:14px; color:var(--muted); font-weight:800}
+.form-message.error{color:var(--danger-text)}
+.form-message.success{color:var(--success-text)}
+
+.loyalty-note{margin-top:14px; color:var(--muted); font-weight:700; font-size:13px}
+.loyalty-footnote{margin-top:12px; text-align:center; color:var(--muted); font-weight:800}
+
+.dash-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; align-items:stretch;}
+
+/* Restore original Loyalty admin stats: show only first 4 cards in one row */
+#loyalty-statistics-row{display:grid;grid-template-columns:repeat(4, minmax(0,1fr));gap:16px;margin-top:0;margin-bottom:0;}
+/* renderAdminLoyaltyPhase5 injects cards into #loyalty-statistics; ensure only first 4 are visible */
+#loyalty-statistics > .card:nth-child(n+5){display:none;}
+/* prevent flex/grid wrapping issues */
+#loyalty-statistics-row{align-items:stretch;}
+
+/* Enforce equal card height/width for the visible cards */
+#loyalty-statistics > .card{min-width:0;height:100%;min-height:140px;}
+#loyalty-statistics .stat-value{white-space:normal;}
+
+
+
+
+/* Force equal-size stats cards (exact width/height, no content-driven resizing) */
+.dash-stat{background:var(--surface-elevated); border:1px solid var(--border-soft); border-radius:14px; padding:14px; height:var(--dash-stat-h, 150px); overflow:hidden; min-height:150px;}
+
+/* Remove the special spanning behavior: wide card must be same size as others */
+.dash-stat.wide{grid-column:auto;}
+
+.dash-label{color:var(--muted); font-size:12.5px; font-weight:900; letter-spacing:0.2px}
+.dash-value{margin-top:6px; color:var(--text-strong); font-weight:950; font-size:18px; word-break:break-word}
+.dash-subvalue{margin-top:8px; color:var(--muted); font-weight:900; font-size:12.5px}
+
+/* Keep card internal layout from affecting height */
+.dash-stat .dash-label,
+.dash-stat .dash-value,
+.dash-stat .dash-subvalue,
+.dash-stat .progress-bar{flex:0 0 auto;}
+
+
+.progress-bar{margin-top:10px; background:rgba(255,255,255,0.08); border:1px solid var(--border-soft); border-radius:999px; height:14px; overflow:hidden}
+.progress-fill{height:100%; width:0%; background:linear-gradient(90deg, var(--accent), rgba(246,166,35,0.55)); border-radius:999px}
+
+.qr-section{background:transparent; margin-top:14px}
+.qr-head{display:flex; justify-content:space-between; align-items:flex-start; gap:14px; margin-bottom:10px}
+.qr-sub{font-size:12.5px; font-weight:900}
+
+.qr-container{border:1px dashed var(--border); border-radius:14px; padding:16px; background:rgba(255,255,255,0.03)}
+.qr-container img{max-width:100%; height:auto; display:block; margin:0 auto; cursor:zoom-in}
+
+.qr-fallback{color:var(--muted); font-weight:900}
+
+.qr-modal-overlay{position:fixed; inset:0; background:rgba(0,0,0,0.65); display:flex; align-items:center; justify-content:center; z-index:99999}
+.qr-modal{background:var(--panel); border:1px solid var(--border-soft); border-radius:16px; padding:18px; box-shadow:var(--shadow-modal); max-width:92vw}
+.qr-modal img{max-width:84vw; max-height:80vh; display:block; margin:0 auto}
+.qr-modal-actions{display:flex; justify-content:flex-end; margin-top:12px}
+.sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+
+
+@media (max-width:720px){
+  .header-bar{justify-content:space-between}
+  .loyalty-header{padding:18px 14px 10px}
+  .loyalty-main{padding:6px 12px 28px}
+  .grid-2{grid-template-columns:1fr}
+  .dash-grid{grid-template-columns:1fr}
+  .dash-stat.wide{grid-column:auto}
+  .dash-stat{height:var(--dash-stat-h, 150px); min-height:150px}
+}
+
+

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Loyalty — Login</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="loyalty/loyalty.css">
+</head>
+<body>
+  <div class="loyalty-shell">
+    <header class="loyalty-header">
+      <div class="loyalty-brand">
+        <div class="logo-ico">☕</div>
+        <div>
+          <div class="loyalty-title">Coffee Manager</div>
+          <div class="loyalty-sub">Loyalty Program</div>
+        </div>
+      </div>
+      <div class="loyalty-header-actions">
+        <a class="loyalty-link" href="loyalty_register.html">Register</a>
+      </div>
+    </header>
+
+    <main class="loyalty-main">
+      <section class="loyalty-card" aria-labelledby="login-title">
+        <h2 id="login-title">Login to your account</h2>
+        <p class="loyalty-muted">Use email or phone number.</p>
+
+        <form id="login-form" novalidate>
+          <div class="form-group">
+            <label for="loginIdentifier">Email or Phone Number</label>
+            <input id="loginIdentifier" name="loginIdentifier" type="text" autocomplete="username" required />
+            <div class="field-error" data-error-for="loginIdentifier" aria-live="polite"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <input id="loginPassword" name="loginPassword" type="password" autocomplete="current-password" required />
+            <div class="field-error" data-error-for="loginPassword" aria-live="polite"></div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn primary" type="submit">Login</button>
+          </div>
+
+          <div id="form-message" class="form-message" role="status" aria-live="polite"></div>
+
+          <div class="loyalty-note">
+            If you created your account, your coffee progress will be visible after login.
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="loyalty/auth.js"></script>
+  <script>
+    window.__LOYALTY_PAGE__ = 'login';
+  </script>
+</body>
+</html>
+

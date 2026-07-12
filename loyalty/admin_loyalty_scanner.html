@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin — Loyalty Scanner</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../select-skin.css">
+  <link rel="stylesheet" href="./admin_loyalty_scanner.css">
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.1.0/build/html5-qrcode.min.js"></script>
+</head>
+<body>
+  <div id="loyalty-scanner-page" class="content" style="padding:24px;">
+    <div class="page-head" style="margin-bottom:16px">
+      <div>
+        <h2 style="margin:0;">🎁 Loyalty Scanner</h2>
+        <div class="subtitle">Scan a customer QR to add coffee or redeem free coffee.</div>
+      </div>
+    </div>
+
+    <div class="scanner-controls">
+      <button class="btn primary" id="btn-start">Start Scanner</button>
+      <button class="btn" id="btn-stop">Stop Scanner</button>
+      <div id="scanner-loading" class="muted" style="display:flex;align-items:center;gap:8px" hidden>
+        <span>⏳</span><span>Starting camera...</span>
+      </div>
+    </div>
+
+      <div id="scanner-target" aria-label="QR scanner target"></div>
+      <div id="scanner-target-overlay" hidden></div>
+
+
+    <div id="scanner-error" class="muted" style="margin-top:12px;color:var(--danger-text);font-weight:900" hidden></div>
+
+    <div id="customer-card" class="card" style="margin-top:18px;display:none">
+      <div class="customer-card-grid">
+        <div class="customer-photo" aria-hidden="true">🧑‍🍳</div>
+        <div class="customer-meta">
+          <div class="card-title" id="customer-name" style="font-size:18px">—</div>
+          <div class="subtitle" style="margin-top:6px">Customer ID: <span id="customer-id">—</span></div>
+          <div class="subtitle" style="margin-top:6px">Phone: <span id="customer-phone">—</span></div>
+          <div class="subtitle" style="margin-top:6px">Last Visit: <span id="customer-last-scan">—</span></div>
+
+          <div class="progress-wrap">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+              <div class="muted" style="font-weight:900">Progress</div>
+              <div style="color:var(--accent);font-weight:900" id="coffee-progress-text">0 / 6</div>
+            </div>
+            <div class="progress-track" style="margin-top:10px">
+              <div class="progress-fill" id="coffee-progress-fill"></div>
+            </div>
+            <div class="subtitle" style="margin-top:10px">Remaining Coffees: <span id="coffee-remaining">6</span></div>
+          </div>
+
+          <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn primary" id="btn-add-coffee">➕ Add Coffee</button>
+            <button class="btn primary" id="btn-redeem-coffee" style="display:none">🎁 Redeem Free Coffee</button>
+          </div>
+
+          <div class="muted" style="margin-top:10px;font-weight:800" id="reward-available-label" hidden>
+            Reward Available
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-root"></div>
+  </div>
+
+  <script type="module">
+    import { LoyaltyScanner } from './scanner.js';
+    import { LoyaltyAdminStorage } from './admin_loyalty_store.js';
+    import { Toast } from './admin_loyalty_toast.js';
+    import { AdminLoyaltyScannerController } from './admin_loyalty_scanner.js';
+
+    const storage = new LoyaltyAdminStorage();
+
+    const scanner = new LoyaltyScanner({
+      onStatus: (status) => {
+        const loadingEl = document.getElementById('scanner-loading');
+        if(status === 'starting' || status === 'request-permission') {
+          loadingEl && (loadingEl.hidden = false);
+        }
+        if(status === 'running' || status === 'stopped' || status === 'error') {
+          loadingEl && (loadingEl.hidden = true);
+        }
+      },
+      onError: (msg) => {
+        const err = document.getElementById('scanner-error');
+        err.textContent = msg;
+        err.hidden = false;
+      },
+      onScan: async (payload) => {
+        // controller handles payload -> customer lookup -> UI
+        await controller.handleScanPayload(payload);
+
+        // After successful scan: stop camera and hide preview.
+        try{ scanner.stop(); } catch(e) {}
+
+        const target = document.getElementById('scanner-target');
+        if(target) target.style.display = 'none';
+
+        const overlay = document.getElementById('scanner-target-overlay');
+        if(overlay) overlay.hidden = false;
+
+        document.getElementById('btn-stop')?.setAttribute('disabled','disabled');
+        document.getElementById('btn-start')?.removeAttribute('disabled');
+      }
+
+    });
+
+    const toast = new Toast({ containerEl: document.getElementById('toast-root') });
+
+    const els = {
+      scannerTarget: document.getElementById('scanner-target'),
+      startBtn: document.getElementById('btn-start'),
+      stopBtn: document.getElementById('btn-stop'),
+      loadingWrap: document.getElementById('scanner-loading'),
+      scannerPanel: document.getElementById('scanner-target'),
+      errorEl: document.getElementById('scanner-error'),
+      customerCard: document.getElementById('customer-card'),
+      customerNameEl: document.getElementById('customer-name'),
+      customerIdEl: document.getElementById('customer-id'),
+      customerPhoneEl: document.getElementById('customer-phone'),
+      lastVisitEl: document.getElementById('customer-last-scan'),
+      progressEl: document.getElementById('coffee-progress-text'),
+      remainingEl: document.getElementById('coffee-remaining'),
+      progressFill: document.getElementById('coffee-progress-fill'),
+      addCoffeeBtn: document.getElementById('btn-add-coffee'),
+      redeemBtn: document.getElementById('btn-redeem-coffee'),
+      rewardAvailableLabel: document.getElementById('reward-available-label')
+    };
+
+    const controller = new AdminLoyaltyScannerController({
+      scanner,
+      toast,
+      els,
+      storage,
+      onCustomerUpdated: () => {
+        // Phase 4 requires customer dashboard auto update if open.
+        // We'll emit a storage event payload for customer page to re-render.
+        const event = new CustomEvent('loyalty-customer-updated');
+        window.dispatchEvent(event);
+      }
+    });
+
+    // initial UI: hide customer card
+    document.getElementById('customer-card').style.display = 'none';
+  </script>
+</body>
+</html>
+

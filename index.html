@@ -1,0 +1,1087 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Management System — Single Entry</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="select-skin.css">
+  <link rel="stylesheet" href="mobile_nav.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.5.1/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+</head>
+  <script>
+    (function(){
+      try{
+        var w = window;
+        if(w && w.jspdf && w.jspdf.jsPDF){
+          // noop; existence is checked in app.js
+        }
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-ico">☕</div>
+        <div class="logo-text">Coffee Manager</div>
+      </div>
+      <nav class="side-nav">
+        <a href="#dashboard" class="nav-link"><span class="ico">🏠</span><span>Dashboard</span></a>
+        <a href="#sales" class="nav-link"><span class="ico">🧾</span><span>Sales Entry</span></a>
+        <a href="#inventory" class="nav-link"><span class="ico">📦</span><span>Inventory</span></a>
+        <a href="#reports" class="nav-link"><span class="ico">📊</span><span>Reports</span></a>
+        <a href="#products" class="nav-link"><span class="ico">🍽️</span><span>Products</span></a>
+        <a href="#employees" class="nav-link"><span class="ico">👤</span><span>Employees</span></a>
+        <a href="#daily" class="nav-link"><span class="ico">📆</span><span>Daily History</span></a>
+        <a href="#loyalty" class="nav-link"><span class="ico">🎁</span><span>Loyalty</span></a>
+        <a href="#qr-scanner" class="nav-link"><span class="ico">📷</span><span>QR Scanner</span></a>
+
+      </nav>
+
+      <div class="sidebar-foot">Sign Out</div>
+    </aside>
+
+    <main class="content">
+      <div class="header-bar">
+        <button id="theme-toggle" type="button" aria-label="Toggle theme" aria-pressed="false">🌙 Dark</button>
+      </div>
+      <section id="dashboard" class="page">
+        <div class="hero">
+          <div class="hero-overlay"></div>
+          <div class="hero-inner">
+            <div class="hero-left">
+
+              <div class="badge">Premium Coffee Management</div>
+              <h1>Fueling Your Business,<br><span>One Cup</span> at a Time.</h1>
+              <p>Manage your inventory, track sales, and lead your team with precision and style.</p>
+              <div class="hero-ctas">
+                <button class="btn primary" id="hero-new-sale">New Sale</button>
+                <button class="btn" id="hero-view-history">View History</button>
+              </div>
+
+            </div>
+            <div class="hero-right">
+              <div class="stat card big"><div class="label">Today's Revenue</div><div class="value">0.000 TND</div></div>
+              <div class="stat card big"><div class="label">Coffees Served</div><div class="value">0</div></div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="cards" id="dashboard-cards"></div>
+        <div class="dashboard-body">
+          <div class="stats-row-4" id="dashboard-statistics"></div>
+
+          <div class="dashboard-columns">
+            <div class="left-panel">
+              <div class="chart-card">
+                <div class="title">Daily Revenue</div>
+                <canvas id="revenueChart" height="160"></canvas>
+              </div>
+
+              <div class="quick-actions" aria-label="Quick actions">
+                <div class="quick-actions-head">
+                  <div>
+                    <div class="card-title">Quick Actions</div>
+                    <div class="card-subtitle">Jump back to what you need</div>
+                  </div>
+                </div>
+                <div class="quick-actions-grid single-row">
+                  <button class="btn primary action-btn" data-go="sales" type="button">New Sale</button>
+                  <button class="btn primary action-btn" data-go="inventory" type="button">Inventory</button>
+                  <button class="btn primary action-btn" data-go="employees" type="button">Attendance</button>
+                  <button class="btn primary action-btn" data-go="daily" type="button">View History</button>
+                </div>
+              </div>
+
+
+            </div>
+
+            <div class="right-panel">
+              <div class="card dashboard-card">
+
+                <div class="card-head">
+                  <div>
+                    <div class="card-title">Inventory</div>
+                    <div class="card-subtitle">Current stock & alert status</div>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table id="inventory-status-table">
+                    <thead>
+                      <tr>
+                        <th>Item</th>
+                        <th>Current Stock</th>
+                        <th>Unit</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="inventory-status-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+
+
+      </section>
+
+      <section id="inventory" class="page" hidden>
+        <div class="page-head">
+          <h2>Inventory Management</h2>
+          <button class="btn primary" id="add-item-top" type="button">+ Add Item</button>
+        </div>
+
+        <div class="tabs-nav inventory-tabs">
+          <button class="tab active" data-tab="stock">Current Stock</button>
+          <button class="tab" data-tab="history">Complete History</button>
+        </div>
+
+        <div id="inventory-tab-stock" class="tab-content active">
+          <div class="table-wrap">
+            <table id="inventory-table">
+              <thead>
+                <tr><th>Product Name</th><th>Current Stock</th><th>Unit</th><th>Min Stock</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="inventory-list"></tbody>
+            </table>
+
+          </div>
+        </div>
+
+        <div id="inventory-tab-history" class="tab-content" hidden>
+          <div class="card">
+            <div class="page-head" style="margin-bottom:0">
+              <div>
+                <h2 style="margin:0;color:var(--accent);font-size:20px">Complete History</h2>
+                <div class="subtitle">All inventory movements (entry/exit)</div>
+                <div class="daily-filter" style="margin-top:10px;margin-bottom:0;" id="inventory-history-filter">
+                  <label class="daily-filter-label" for="inventory-history-date">Show date</label>
+                  <input type="date" id="inventory-history-date" />
+                </div>
+              </div>
+              <button class="btn" id="export-history">Export</button>
+            </div>
+            <div class="table-wrap" style="margin-top:12px">
+              <table class="history-table" id="inventory-history-table">
+                <thead>
+tr><th>Date</th><th>Item</th><th>Type</th><th style="text-align:right">Qty</th><th style="text-align:right">Price</th></tr>
+                </thead>
+
+
+                <tbody id="inventory-history-tbody"></tbody>
+
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="daily" class="page" hidden>
+        <div class="page-head">
+          <div>
+            <h2>Daily History</h2>
+          </div>
+          <div class="report-controls" style="align-items:center;">
+            <div id="daily-filter" class="daily-filter" style="margin:0;">
+              <label class="daily-filter-label">Show date</label>
+              <input type="date" id="daily-date" />
+            </div>
+            <button class="btn" id="export-daily-pdf" style="margin-left:10px;white-space:nowrap;">Export PDF</button>
+          </div>
+        </div>
+        <div id="daily-groups"></div>
+      </section>
+
+      <section id="sales" class="page" hidden>
+        <h2>Sales Entry</h2>
+        <div class="sales-layout">
+          <div class="sales-products">
+            <div id="sales-products-grid" class="products-grid" aria-label="Sales product list"></div>
+          </div>
+          <aside class="sales-cart card">
+            <h3>Current Order</h3>
+            <div id="cart-items" class="cart-items">Cart is empty</div>
+            <div class="cart-total">Total <span id="cart-total">0.000 TND</span></div>
+            <label>Notes (Optional)</label>
+            <textarea id="sale-notes" placeholder="Add any notes about this sale..."></textarea>
+            <button id="complete-sale" class="btn primary" disabled>Complete Sale</button>
+          </aside>
+        </div>
+      </section>
+
+      <section id="products" class="page" hidden>
+        <h2>Product Management</h2>
+        <div class="products-layout">
+          <div class="card prod-form">
+            <h4>Add New Product</h4>
+<div class="form-group">
+              <label>Product Name <span class="required">*</span></label>
+              <input id="prod-name" type="text" placeholder="e.g. Cappuccino" />
+            </div>
+            <div class="form-group">
+              <label>Product Type</label>
+              <select id="prod-type" style="width:100%;padding:14px 16px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.18);color:#fff;font-size:14px;outline:none">
+                <option value="Coffee">Coffee</option>
+                <option value="Tea">Tea</option>
+                <option value="Water">Water</option>
+                <option value="Soft Drink">Soft Drink</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Price (TND) <span class="required">*</span></label>
+              <input id="prod-price" type="number" placeholder="0.000" value="0.000" />
+            </div>
+            <div class="form-group">
+              <label>Product Image</label>
+              <div class="image-upload-area">
+                <input type="file" id="prod-image-input" accept="image/*" style="display:none" />
+                <button class="btn" id="prod-image-btn">⬆ Upload Image</button>
+                <div id="prod-image-preview"></div>
+              </div>
+            </div>
+            <button id="add-product" class="btn primary" style="margin-top:20px;width:100%">Add Product</button>
+          </div>
+          <div class="card prod-list">
+            <h4>Menu List</h4>
+            <div class="table-wrap">
+              <table id="products-table">
+                <thead><tr><th>Image</th><th>Name</th><th>Type</th><th>Price</th><th>Actions</th></tr></thead>
+                <tbody id="products-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="employees" class="page" hidden>
+        <div class="page-head">
+          <div><h2>Staff & Payroll</h2></div>
+          <div class="page-date">Today: <span id="emp-date">06/06/2026</span></div>
+        </div>
+        <div class="tabs-nav">
+          <button class="tab active" data-tab="attendance">Daily Attendance</button>
+          <button class="tab" data-tab="manage">Manage Staff</button>
+        </div>
+
+        <div id="tab-attendance" class="tab-content active">
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-label">Present Today</div>
+              <div class="stat-icon">👤</div>
+              <div class="stat-value" id="present-today">0 / 0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Daily Wages Total</div>
+              <div class="stat-icon">📋</div>
+              <div class="stat-value" id="wages-today">0.00 TND</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h4>Attendance Tracking</h4>
+            <div class="table-wrap">
+              <table id="attendance-table">
+                <thead><tr><th>Employee Name</th><th>Daily Wage</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="attendance-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-manage" class="tab-content" hidden>
+          <div class="employees-layout">
+            <div class="card emp-form">
+              <h4>Register New Employee</h4>
+              <label>Full Name</label>
+              <input id="emp-name" type="text" placeholder="Name" />
+              <label>Daily Wage (TND)</label>
+              <input id="emp-wage" type="number" placeholder="0.00" value="0.00" />
+              <button id="register-emp" class="btn primary" style="margin-top:12px;width:100%">Register Staff</button>
+            </div>
+            <div class="card emp-list">
+              <h4>Staff List</h4>
+              <div class="table-wrap">
+                <table id="staff-table">
+                  <thead><tr><th>Name</th><th>Daily Wage</th><th>Joined Date</th><th>Actions</th></tr></thead>
+                  <tbody id="staff-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="reports" class="page" hidden>
+        <div class="page-head">
+          <div><h2>Advanced Reports</h2><p class="subtitle">Detailed performance insights for your coffee shop.</p></div>
+          <div class="report-controls" style="gap:10px;align-items:center;">
+            <select id="report-period" class="period-select">
+              <option value="daily">Daily Report</option>
+              <option value="weekly">Weekly Report</option>
+              <option value="monthly">Monthly Report</option>
+              <option value="yearly">Yearly Report</option>
+            </select>
+            <button class="btn" id="export-reports-pdf" style="white-space:nowrap;">Export PDF</button>
+          </div>
+        </div>
+
+        <div class="stats-row" id="report-stats">
+          <div class="stat-card">
+            <div class="stat-label">Total Revenue</div>
+            <div class="stat-icon">💰</div>
+            <div class="stat-value" id="report-revenue">0.000 TND</div>
+            <div class="stat-period" id="report-period-label">Daily Period</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Coffees Sold</div>
+            <div class="stat-icon">☕</div>
+            <div class="stat-value" id="report-count">0</div>
+            <div class="stat-period">Total units</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Stock Used</div>
+            <div class="stat-icon">📦</div>
+            <div class="stat-value" id="report-stock-used">0.00 units</div>
+            <div class="stat-period">Inventory deducted</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Stock Purchases</div>
+            <div class="stat-icon">🛒</div>
+            <div class="stat-value" id="report-stock-cost">0.000 TND</div>
+            <div class="stat-period">Total invested</div>
+          </div>
+        </div>
+
+        <div class="reports-layout">
+          <div class="chart-card">
+            <div class="chart-title">📊 Revenue Analytics</div>
+            <canvas id="reportChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Product Breakdown</div>
+            <div class="table-wrap">
+              <table id="product-breakdown-table">
+                <thead><tr><th>Product</th><th>Qty</th><th>Revenue</th></tr></thead>
+                <tbody id="product-breakdown-tbody"><tr><td colspan="3" class="no-data">No sales data</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+
+      </section>
+
+      <section id="loyalty" class="page" hidden>
+        <div class="page-head">
+          <h2>🎁 Loyalty</h2>
+          <div class="subtitle">Scan a customer QR to add coffee or redeem free coffee.</div>
+        </div>
+
+        <!-- Dashboard (ONLY) -->
+        <div id="loyalty-page-dashboard">
+          <!-- 1) Statistics (4 equal cards on one row) -->
+          <div id="loyalty-statistics" class="loyalty-statistics-wrap" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;"></div>
+
+          <!-- 2) Customer Dashboard (ONLY ONE) -->
+          <div id="customer-dashboard-panel" class="loyalty-panel" style="margin-top:16px;">
+            <div class="card" style="box-shadow:none;border:1px solid var(--border-soft);padding:18px;">
+              <div class="page-head" style="margin-bottom:12px;">
+                <div>
+                  <h2 style="margin:0;color:var(--accent);font-size:20px">Customer Dashboard</h2>
+                  <div class="subtitle">Scan to load customer profile & redeem rewards</div>
+                </div>
+              </div>
+
+              <div class="customer-card-grid" style="display:flex;gap:16px;align-items:flex-start;">
+                <div class="customer-photo" aria-hidden="true" style="width:72px;height:72px;border-radius:16px;background:rgba(255,255,255,0.06);border:1px solid var(--border-soft);display:flex;align-items:center;justify-content:center;font-size:34px;">
+                  🧑‍🍳
+                </div>
+
+                <div class="customer-meta" style="flex:1;min-width:0;">
+                  <div class="card-title" id="loyalty-customer-name" style="font-size:18px">—</div>
+                  <div class="subtitle" style="margin-top:6px">Customer ID: <span id="loyalty-customer-id">—</span></div>
+                  <div class="subtitle" style="margin-top:6px">Phone: <span id="loyalty-customer-phone">—</span></div>
+
+                  <div class="subtitle" style="margin-top:6px">Last Visit: <span id="loyalty-customer-last-scan">—</span></div>
+
+                  <div class="progress-wrap" style="margin-top:12px;background:var(--surface-elevated);border:1px solid var(--border-soft);border-radius:12px;padding:12px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+                      <div class="muted" style="font-weight:900">Current Progress</div>
+                      <div style="color:var(--accent);font-weight:900" id="loyalty-coffee-progress-text">0 / 6</div>
+                    </div>
+                    <div class="progress-track" style="margin-top:10px;height:12px;width:100%;border-radius:999px;background:rgba(246,166,35,0.16);border:1px solid rgba(246,166,35,0.25);overflow:hidden;">
+                      <div class="progress-fill" id="loyalty-coffee-progress-fill" style="height:100%;width:0%;background:linear-gradient(90deg,var(--accent),#ffcc66);border-radius:999px;"></div>
+                    </div>
+                    <div class="subtitle" style="margin-top:10px">Remaining Coffees: <span id="loyalty-coffee-remaining">6</span></div>
+                  </div>
+
+                  <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+                    <button class="btn primary" id="loyalty-btn-add-coffee" type="button">➕ Add Coffee</button>
+                    <button class="btn primary" id="loyalty-btn-redeem-coffee" type="button" style="display:none">🎁 Redeem Free Coffee</button>
+                  </div>
+
+                  <div class="muted" style="margin-top:10px;font-weight:800" id="loyalty-reward-available-label" hidden>
+                    Reward Available
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3) Loyalty History (ONLY ONE) -->
+          <div id="loyalty-history-panel" class="loyalty-history-inline" style="margin-top:16px;">
+            <div class="card" style="box-shadow:none;border:1px solid var(--border-soft);padding:18px;">
+              <div class="page-head" style="margin-bottom:12px;">
+                <div>
+                  <h2 style="margin:0;color:var(--accent);font-size:20px">Loyalty History</h2>
+                  <div class="subtitle">Search, sort, filter, export & print</div>
+                </div>
+              </div>
+
+              <div class="filter-row" style="margin-top:0;">
+                <label>Search</label>
+                <input type="search" id="loyalty-history-search" placeholder="Customer name / ID / action" style="min-width:260px" />
+
+                <label>Date</label>
+                <input type="date" id="loyalty-history-date" style="min-width:170px" />
+
+                <label>Customer</label>
+                <select id="loyalty-history-customer-filter" style="min-width:240px"></select>
+
+                <label>Sort</label>
+                <select id="loyalty-history-sort" style="min-width:160px">
+                  <option value="newest" selected>Newest first</option>
+                  <option value="oldest">Oldest first</option>
+                </select>
+              </div>
+
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;">
+                <button class="btn" type="button" id="loyalty-print">🖨️ Print</button>
+                <button class="btn" type="button" id="loyalty-export-excel">⬇ Export to Excel</button>
+                <button class="btn primary" type="button" id="loyalty-export-pdf">⬇ Export to PDF</button>
+              </div>
+
+              <div class="table-wrap" style="margin-top:12px;">
+                <table class="history-table" style="table-layout:fixed;">
+                  <thead>
+                    <tr>
+                      <th style="width:190px">Date & Time</th>
+                      <th>Customer Name</th>
+                      <th style="width:120px">Customer ID</th>
+                      <th style="width:160px">Action</th>
+                      <th style="width:160px">Progress Before</th>
+                      <th style="width:160px">Progress After</th>
+                      <th style="width:140px">Cashier/Admin</th>
+                    </tr>
+                  </thead>
+                  <tbody id="loyalty-history-tbody"></tbody>
+                </table>
+              </div>
+
+              <div id="loyalty-history-print" style="display:none"></div>
+            </div>
+
+            <div id="loyalty-toast-root"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="qr-scanner" class="page" hidden>
+        <div class="page-head">
+          <h2>QR Scanner</h2>
+          <div class="subtitle">Scan a customer QR to add coffee or redeem free coffee.</div>
+        </div>
+
+        <!-- QR Scanner (ONLY scanner/camera/scan result) -->
+        <div id="qr-scanner-panel" class="loyalty-panel" style="display:block;">
+          <div class="card" style="box-shadow:none;border:1px solid var(--border-soft);padding:18px;">
+            <div class="scanner-controls" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;margin-top:24px;">
+              <button class="btn primary" id="loyalty-scan-start" type="button">Start Scanner</button>
+              <button class="btn" id="loyalty-scan-stop" type="button">Stop Scanner</button>
+              <div id="loyalty-scanner-loading" class="muted" style="display:flex;align-items:center;gap:8px" hidden>
+                <span>⏳</span><span>Starting camera...</span>
+              </div>
+            </div>
+
+            <div id="loyalty-scanner-error" class="muted" style="color:var(--danger-text);font-weight:900;margin-top:6px" hidden></div>
+
+            <!-- Single scanner reader container (required by scanner.js) -->
+            <div id="reader" style="margin-top:12px;width:100%;max-width:520px;aspect-ratio:4/3;background:rgba(255,255,255,0.04);border:1px dashed rgba(246,166,35,0.35);border-radius:16px;overflow:hidden;"></div>
+            <div id="loyalty-scanner-target-overlay" hidden></div>
+
+            <!-- Scan Result (customer card) -->
+            <div id="loyalty-customer-card" class="card" style="margin-top:18px;display:none;box-shadow:none;border:1px solid var(--border-soft);padding:16px;">
+              <div class="customer-card-grid" style="display:flex;gap:16px;align-items:flex-start;">
+                <div class="customer-photo" aria-hidden="true" style="width:72px;height:72px;border-radius:16px;background:rgba(255,255,255,0.06);border:1px solid var(--border-soft);display:flex;align-items:center;justify-content:center;font-size:34px;">
+                  🧑‍🍳
+                </div>
+                <div class="customer-meta" style="flex:1;min-width:0;">
+                  <div class="card-title" id="loyalty-customer-name" style="font-size:18px">—</div>
+                  <div class="subtitle" style="margin-top:6px">Customer ID: <span id="loyalty-customer-id">—</span></div>
+                  <div class="subtitle" style="margin-top:6px">Phone: <span id="loyalty-customer-phone">—</span></div>
+                  <div class="subtitle" style="margin-top:6px">Last Visit: <span id="loyalty-customer-last-scan">—</span></div>
+
+                  <div class="progress-wrap" style="margin-top:12px;background:var(--surface-elevated);border:1px solid var(--border-soft);border-radius:12px;padding:12px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+                      <div class="muted" style="font-weight:900">Progress</div>
+                      <div style="color:var(--accent);font-weight:900" id="loyalty-coffee-progress-text">0 / 6</div>
+                    </div>
+                    <div class="progress-track" style="margin-top:10px;height:12px;width:100%;border-radius:999px;background:rgba(246,166,35,0.16);border:1px solid rgba(246,166,35,0.25);overflow:hidden;">
+                      <div class="progress-fill" id="loyalty-coffee-progress-fill" style="height:100%;width:0%;background:linear-gradient(90deg,var(--accent),#ffcc66);border-radius:999px;"></div>
+                    </div>
+                    <div class="subtitle" style="margin-top:10px">Remaining Coffees: <span id="loyalty-coffee-remaining">6</span></div>
+                  </div>
+
+                  <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+                    <button class="btn primary" id="loyalty-btn-add-coffee" type="button">➕ Add Coffee</button>
+                    <button class="btn primary" id="loyalty-btn-redeem-coffee" type="button" style="display:none">🎁 Redeem Free Coffee</button>
+                  </div>
+
+                  <div class="muted" style="margin-top:10px;font-weight:800" id="loyalty-reward-available-label" hidden>
+                    Reward Available
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="loyalty-toast-root-qr"></div>
+        </div>
+      </section>
+      	
+
+      	
+
+      
+
+      <section id="settings" class="page" hidden>
+        <h2>Settings</h2>
+        <div>Open from <strong>index.html</strong>. Data stored locally in browser.</div>
+        <button id="clear-data">Clear All Data</button>
+      </section>
+    </main>
+  </div>
+
+
+
+
+
+
+
+  <footer id="premium-footer" class="premium-footer" aria-label="Coffee Management System footer">
+    <div class="premium-footer__fade"></div>
+
+    <div class="premium-footer__inner">
+      <div class="premium-footer__col premium-footer__col--left">
+        <div class="premium-footer__brand">
+          <div class="premium-footer__logo" aria-hidden="true">☕</div>
+          <div>
+            <div class="premium-footer__title">Coffee Management System</div>
+            <div class="premium-footer__desc">Manage your café efficiently with inventory tracking, sales management, employee attendance, reporting and analytics in one modern platform.</div>
+          </div>
+        </div>
+
+        <div class="premium-footer__badges" aria-label="Features">
+          <span class="premium-footer__badge">✓ Offline Ready</span>
+          <span class="premium-footer__badge">✓ Local Database</span>
+          <span class="premium-footer__badge">✓ PDF Reports</span>
+          <span class="premium-footer__badge">✓ Inventory Tracking</span>
+          <span class="premium-footer__badge">✓ Sales Analytics</span>
+        </div>
+      </div>
+
+      <div class="premium-footer__col premium-footer__col--center">
+        <div class="premium-footer__heading">Navigation</div>
+        <ul class="premium-footer__nav" aria-label="Footer navigation">
+          <li><a class="premium-footer__link" href="#dashboard">Dashboard</a></li>
+          <li><a class="premium-footer__link" href="#sales">Sales Entry</a></li>
+          <li><a class="premium-footer__link" href="#inventory">Inventory</a></li>
+          <li><a class="premium-footer__link" href="#products">Products</a></li>
+          <li><a class="premium-footer__link" href="#employees">Employees</a></li>
+          <li><a class="premium-footer__link" href="#reports">Reports</a></li>
+          <li><a class="premium-footer__link" href="#daily">Daily History</a></li>
+        </ul>
+      </div>
+
+      <div class="premium-footer__col premium-footer__col--right">
+        <div class="premium-footer__heading">System Information</div>
+        <div class="premium-footer__cards" aria-label="System cards">
+          <div class="premium-footer__card">
+            <div class="premium-footer__card-label">Version</div>
+            <div class="premium-footer__card-value">v1.0</div>
+          </div>
+          <div class="premium-footer__card">
+            <div class="premium-footer__card-label">Storage</div>
+            <div class="premium-footer__card-value">Local Browser Database</div>
+          </div>
+          <div class="premium-footer__card">
+            <div class="premium-footer__card-label">Technology</div>
+            <div class="premium-footer__card-value">HTML · CSS · JavaScript</div>
+          </div>
+          <div class="premium-footer__card">
+            <div class="premium-footer__card-label">Status</div>
+            <div class="premium-footer__card-value"><span class="premium-footer__status" aria-hidden="true">🟢</span> System Online</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="premium-footer__bottom">
+      <div class="premium-footer__bottom-inner">
+        <div class="premium-footer__copyright">© 2026 Coffee Management System. All rights reserved.</div>
+        <div class="premium-footer__credit">Built with <span aria-hidden="true">❤️</span> by Saif</div>
+      </div>
+    </div>
+  </footer>
+
+
+
+
+  <!-- Add Item Modal -->
+  <div id="add-item-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="add-item-title">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="add-item-title">Add Inventory Item</div>
+          <div class="modal-sub muted" id="add-item-sub">Create a new stock item</div>
+        </div>
+        <button class="btn del modal-close" id="add-item-modal-close" type="button">✕</button>
+      </div>
+      <form id="add-item-modal-form" class="modal-body">
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Item Name <span class="required">*</span></label>
+          <input id="add-item-name" type="text" placeholder="e.g. Cappuccino Beans" required />
+        </div>
+
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Unit</label>
+          <input id="add-item-unit" type="text" placeholder="e.g. kg, units, bottles" />
+        </div>
+
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Initial Quantity <span class="required">*</span></label>
+          <input id="add-item-qty" type="number" step="0.01" value="0" required />
+        </div>
+
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Low Stock Alert (Min Stock) <span class="required">*</span></label>
+          <input id="add-item-min" type="number" step="0.01" value="1" required />
+        </div>
+
+
+
+
+        <div style="display:flex;gap:10px;margin-top:16px">
+          <button type="button" class="btn" id="add-item-cancel" style="flex:1">Cancel</button>
+          <button type="submit" class="btn primary" style="flex:1">Add Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Inventory Edit Modal -->
+  <div id="edit-inventory-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="edit-inventory-title">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="edit-inventory-title">Edit Inventory Item</div>
+          <div class="modal-sub muted" id="edit-inventory-sub">&nbsp;</div>
+        </div>
+        <button class="btn del modal-close" id="edit-inventory-modal-close" type="button">✕</button>
+      </div>
+
+      <form id="edit-inventory-form" class="modal-body">
+        <input type="hidden" id="edit-inventory-item-id" />
+
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Product Name <span class="required">*</span></label>
+          <input id="edit-inventory-name" type="text" placeholder="e.g. Cappuccino Beans" required />
+        </div>
+
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Product Type</label>
+          <select id="edit-inventory-type" style="width:100%;padding:14px 16px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.18);color:#fff;font-size:14px;outline:none">
+            <option value="Coffee">Coffee</option>
+            <option value="Tea">Tea</option>
+            <option value="Water">Water</option>
+            <option value="Soft Drinks">Soft Drinks</option>
+            <option value="Misc">Misc</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Unit</label>
+          <input id="edit-inventory-unit" type="text" placeholder="e.g. kg, units, bottles" />
+        </div>
+
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Current Quantity <span class="required">*</span></label>
+          <input id="edit-inventory-qty" type="number" step="0.01" value="0" required />
+        </div>
+
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Minimum Stock <span class="required">*</span></label>
+          <input id="edit-inventory-min" type="number" step="0.01" value="1" required />
+        </div>
+
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Price (TND)</label>
+          <input id="edit-inventory-price" type="number" step="0.001" placeholder="0.000" value="0.000" />
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:16px">
+          <button type="button" class="btn" id="edit-inventory-cancel" style="flex:1">Cancel</button>
+          <button type="submit" class="btn primary" style="flex:1">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Update Stock Modal -->
+  <div id="update-stock-modal" class="modal-overlay" aria-hidden="true">
+
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="update-stock-title">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="update-stock-title">Update Stock</div>
+          <div class="modal-sub muted" id="update-stock-sub">&nbsp;</div>
+        </div>
+        <button class="btn del modal-close" id="update-stock-modal-close" type="button">✕</button>
+      </div>
+
+      <form id="update-stock-form" class="modal-body">
+        <input type="hidden" id="update-stock-item-id" />
+
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Action</label>
+          <select id="update-stock-action" style="width:100%;padding:14px 16px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.18);color:#fff;font-size:14px;outline:none">
+            <option value="Entry">Entry</option>
+            <option value="Exit">Exit</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Quantity Change <span class="required">*</span></label>
+          <input id="update-stock-qty" type="number" step="0.01" value="1" required />
+        </div>
+
+        <div class="form-group" style="margin-bottom:14px" id="update-stock-finance-wrap">
+          <label id="update-stock-finance-label">Purchase Amount (TND)</label>
+          <input id="update-stock-finance-amount" type="number" step="0.001" placeholder="0.000" value="0" />
+        </div>
+
+
+
+        <div style="display:flex;gap:10px;margin-top:16px">
+          <button type="button" class="btn" id="update-stock-cancel" style="flex:1">Cancel</button>
+          <button type="submit" class="btn primary" style="flex:1">Update Stock</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <script src="custom-select.js"></script>
+  <script src="mobile_nav.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script type="module">
+
+    // Loyalty scanner embedded into admin SPA (admin-only refactor)
+    import { LoyaltyScanner } from './loyalty/scanner.js';
+    import { AdminLoyaltyScannerController } from './admin_loyalty/admin_loyalty_scanner.js';
+    import { LoyaltyAdminStorage } from './admin_loyalty/admin_loyalty_store.js';
+    import { Toast } from './admin_loyalty/admin_loyalty_toast.js';
+    import { renderAdminLoyaltyPhase5 } from './admin_loyalty/admin_loyalty_ui_phase5_impl.js';
+
+
+
+      window.__initLoyaltyScannerAdmin = () => {
+      const root = document.getElementById('loyalty');
+      if(!root) return;
+      if(root.dataset.loyaltyScannerInit === 'true') return;
+      root.dataset.loyaltyScannerInit = 'true';
+
+      // Debug: scanner init entry
+      console.log('[Loyalty][Scanner] init called');
+
+      // Tab switching handlers (ensure only one loyalty panel is visible)
+      const loyaltyRoot = document.getElementById('loyalty');
+      const tabButtons = loyaltyRoot?.querySelectorAll('.loyalty-tab');
+      const panels = loyaltyRoot?.querySelectorAll('.loyalty-panel');
+
+      function stopAndReleaseScanner(){
+        const controller = window.__loyaltyScannerAdminController;
+        // stop camera completely + release webcam
+        try{ controller?.scanner?.stop?.(); }catch(e){}
+
+        const overlay = document.getElementById('loyalty-scanner-target-overlay');
+        const loading = document.getElementById('loyalty-scanner-loading');
+        const errorEl = document.getElementById('loyalty-scanner-error');
+        const reader = document.getElementById('reader');
+
+        if(reader) reader.innerHTML = '';
+        if(overlay) overlay.hidden = true;
+        if(loading) loading.hidden = true;
+        if(errorEl){ errorEl.hidden = true; errorEl.textContent = ''; }
+
+        // release webcam tracks if html5-qrcode left them open
+        try{
+          const video = loyaltyRoot?.querySelector('video');
+          const stream = video?.srcObject;
+          if(stream && typeof stream.getTracks === 'function'){
+            stream.getTracks().forEach(t=> t.stop());
+          }
+        }catch(e){}
+
+        window.__loyaltyScannerAdminController = undefined;
+      }
+
+      function setLoyaltyActive(panelId){
+        if(!loyaltyRoot) return;
+
+        // SINGLE source of truth for Loyalty panel visibility.
+        const stats = document.getElementById('loyalty-statistics');
+        const history = document.getElementById('loyalty-history-panel');
+        const customerDashboard = document.getElementById('customer-dashboard-panel');
+        const scannerPanel = document.getElementById('qr-scanner-panel');
+
+        const isDashboard = panelId === 'customer-dashboard-panel';
+        const isScanner = panelId === 'qr-scanner-panel';
+
+        // Dashboard: show customer-dashboard + stats + history, hide scanner.
+        // QR Scanner: hide customer-dashboard + stats + history, show scanner.
+        if(customerDashboard) customerDashboard.hidden = !isDashboard;
+        if(stats) stats.hidden = !isDashboard;
+        if(history) history.hidden = !isDashboard;
+
+        if(scannerPanel) scannerPanel.hidden = !isScanner;
+
+        // Keep 'active' classes in sync.
+        if(customerDashboard) customerDashboard.classList.toggle('active', isDashboard);
+        if(stats) stats.classList.toggle('active', isDashboard);
+        if(history) history.classList.toggle('active', isDashboard);
+        if(scannerPanel) scannerPanel.classList.toggle('active', isScanner);
+
+        // Update tab button active state.
+        tabButtons?.forEach(btn=>{
+          const isActive = btn.getAttribute('data-target') === panelId;
+          btn.classList.toggle('active', isActive);
+        });
+
+        // Camera cleanup only when leaving the scanner tab.
+        if(!isScanner) stopAndReleaseScanner();
+      }
+
+
+
+
+      function bindTabSwitching(){
+        if(!loyaltyRoot || !tabButtons?.length) return;
+        tabButtons.forEach(btn=>{
+          if(btn.dataset.bound === 'true') return;
+          btn.dataset.bound = 'true';
+
+          btn.addEventListener('click', ()=>{
+            const target = btn.getAttribute('data-target');
+            if(!target) return;
+
+            const leavingScanner = document.getElementById('qr-scanner-panel')?.classList.contains('active') && target !== 'qr-scanner-panel';
+            if(leavingScanner) stopAndReleaseScanner();
+
+            setLoyaltyActive(target);
+
+            // When entering QR scanner: start camera
+            if(target === 'qr-scanner-panel'){
+
+              window.__initLoyaltyScannerAdmin && window.__initLoyaltyScannerAdmin();
+              const scannerTarget = document.getElementById('reader');
+              try{
+                const controller = window.__loyaltyScannerAdminController;
+                controller?.scanner?.start?.({ targetEl: scannerTarget });
+              }catch(e){
+                const errEl = document.getElementById('loyalty-scanner-error');
+                errEl && (errEl.textContent = String(e?.message || e));
+              }
+            }
+          });
+        });
+      }
+
+
+      bindTabSwitching();
+    const els = {
+        // scanner.js expects the `reader` element to exist.
+        // We mount the single reader div inside the QR Scanner panel.
+        scannerTarget: document.getElementById('reader'),
+        startBtn: document.getElementById('loyalty-scan-start'),
+        stopBtn: document.getElementById('loyalty-scan-stop'),
+        loadingWrap: document.getElementById('loyalty-scanner-loading'),
+        scannerPanel: document.getElementById('reader'),
+        errorEl: document.getElementById('loyalty-scanner-error'),
+        customerCard: document.getElementById('loyalty-customer-card'),
+        customerNameEl: document.getElementById('loyalty-customer-name'),
+        customerIdEl: document.getElementById('loyalty-customer-id'),
+        customerPhoneEl: document.getElementById('loyalty-customer-phone'),
+        lastVisitEl: document.getElementById('loyalty-customer-last-scan'),
+        progressEl: document.getElementById('loyalty-coffee-progress-text'),
+        remainingEl: document.getElementById('loyalty-coffee-remaining'),
+        progressFill: document.getElementById('loyalty-coffee-progress-fill'),
+        addCoffeeBtn: document.getElementById('loyalty-btn-add-coffee'),
+        redeemBtn: document.getElementById('loyalty-btn-redeem-coffee'),
+        rewardAvailableLabel: document.getElementById('loyalty-reward-available-label')
+      };
+
+      const storage = new LoyaltyAdminStorage();
+      const toast = new Toast({ containerEl: document.getElementById('loyalty-toast-root') });
+
+      // Ensure we only init when the scanner library is actually loaded.
+      const QrcodeDecoder = window.Html5Qrcode;
+      if(!QrcodeDecoder){
+        if(els.errorEl){
+          els.errorEl.textContent = 'Scanner library not loaded';
+          els.errorEl.hidden = false;
+        }
+        return;
+      }
+
+      const scanner = new LoyaltyScanner({
+        onStatus: () => {},
+        onError: (msg) => {
+          if(els.errorEl){
+            els.errorEl.textContent = msg;
+            els.errorEl.hidden = false;
+          }
+        },
+        onScan: async (payload) => {
+          // Controller handles payload -> customer lookup -> UI updates.
+          await controller.handleScanPayload(payload);
+          // Stop & hide preview immediately for better UX.
+          try{ scanner.stop(); } catch(e) {}
+          if(els.scannerTarget) els.scannerTarget.style.display = 'none';
+          const overlay = document.getElementById('loyalty-scanner-target-overlay');
+          if(overlay) overlay.hidden = false;
+        }
+      });
+
+      // Create controller after scanner so we can reference it in onScan.
+      const controller = new AdminLoyaltyScannerController({
+        scanner,
+        toast,
+        els,
+        storage,
+        onCustomerUpdated: () => {
+          window.dispatchEvent(new CustomEvent('loyalty-customer-updated'));
+        }
+      });
+
+      // initial state
+      if(els.customerCard) els.customerCard.style.display = 'none';
+
+      // Phase 5 UI render (stats/history/notifications/exports)
+      try{ renderAdminLoyaltyPhase5?.({ toast }); }catch(e){ console.warn('Loyalty UI phase5 failed', e); }
+
+      // Ensure app.js when switching pages calls renderAll(), so we can init lazily on page show.
+      window.__loyaltyScannerAdminController = controller;
+    };
+
+
+    // Lazy init + proper cleanup when leaving the Loyalty page.
+    function __stopAndHideLoyaltyScannerAdmin(){
+      // Ensure scanner-only DOM stays inside the #loyalty section
+      // and never leaks into other pages.
+      const root = document.getElementById('loyalty');
+      const scannerTarget = document.getElementById('loyalty-scanner-target');
+      if(root && scannerTarget && scannerTarget.parentElement !== root){
+        // If somehow moved, return it back.
+        try{ root.appendChild(scannerTarget); }catch(e){}
+      }
+
+      // Also ensure overlay stays within #loyalty.
+      const overlay = document.getElementById('loyalty-scanner-target-overlay');
+      if(root && overlay && overlay.parentElement !== root){
+        try{ root.appendChild(overlay); }catch(e){}
+      }
+
+      // Hide the scanner UI wrapper.
+      if(scannerTarget) scannerTarget.style.display = 'none';
+      if(overlay) overlay.hidden = true;
+
+      try{
+        const controller = window.__loyaltyScannerAdminController;
+        if(!controller) return;
+
+        // Stop camera
+        controller?.scanner?.stop?.();
+
+        // Hide scanner UI that lives inside #loyalty only
+        const scannerTarget = document.getElementById('loyalty-scanner-target');
+        const overlay = document.getElementById('loyalty-scanner-target-overlay');
+        const scanLoading = document.getElementById('loyalty-scanner-loading');
+        const errorEl = document.getElementById('loyalty-scanner-error');
+
+        if(scannerTarget) scannerTarget.style.display = 'none';
+        if(overlay) overlay.hidden = true;
+        if(scanLoading) scanLoading.hidden = true;
+        if(errorEl) { errorEl.hidden = true; errorEl.textContent = ''; }
+
+        // Clear preview so html5-qrcode doesn't keep DOM artifacts
+        if(scannerTarget) scannerTarget.innerHTML = '';
+
+        // Destroy reference so a fresh mount happens only on Start Scanner
+        window.__loyaltyScannerAdminController = undefined;
+      }catch(e){
+        console.warn('Loyalty scanner cleanup failed', e);
+      }
+    }
+
+    window.addEventListener('hashchange', () => {
+      try{
+        const target = location.hash ? location.hash.slice(1) : '';
+        if(target === 'loyalty'){
+          // ensure scanner UI is only shown inside #loyalty
+          const root = document.getElementById('loyalty');
+          const scannerTarget = document.getElementById('loyalty-scanner-target');
+          const overlay = document.getElementById('loyalty-scanner-target-overlay');
+          if(root && scannerTarget && scannerTarget.parentElement !== root) root.appendChild(scannerTarget);
+          if(root && overlay && overlay.parentElement !== root) root.appendChild(overlay);
+          // keep hidden until Start Scanner clicked
+          if(scannerTarget) scannerTarget.style.display = 'none';
+          if(overlay) overlay.hidden = true;
+
+      window.__initLoyaltyScannerAdmin && window.__initLoyaltyScannerAdmin();
+        } else if(target === 'qr-scanner'){
+          // init scanner UI on dedicated QR Scanner page
+          window.__initLoyaltyScannerAdmin && window.__initLoyaltyScannerAdmin();
+        } else {
+          __stopAndHideLoyaltyScannerAdmin();
+        }
+
+      }catch(e){}
+    });
+
+
+    // If user lands directly on #loyalty, try to init immediately (best-effort).
+    try{
+      const target = location.hash ? location.hash.slice(1) : '';
+      if(target === 'loyalty') window.__initLoyaltyScannerAdmin && window.__initLoyaltyScannerAdmin();
+      else __stopAndHideLoyaltyScannerAdmin();
+    }catch(e){}
+  </script>
+  <script src="app.js"></script>
+
+
+
+</body>
+</html>
+
